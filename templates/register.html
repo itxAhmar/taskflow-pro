@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="author" content="Muhammad Ahmar">
+    <meta name="description" content="TaskFlow Pro \u2014 a Flask task manager to organise tasks, track progress and manage teams. Built by Muhammad Ahmar.">
+    <meta property="og:title" content="TaskFlow Pro \u2014 Manage Tasks Like a Pro">
+    <meta property="og:description" content="TaskFlow Pro \u2014 organise tasks, track progress and manage your team. A Flask web app by Muhammad Ahmar.">
+    <meta property="og:type" content="website">
+    <title>TaskFlow Pro - Register</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='vendor/fontawesome/css/all.min.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/glass.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/taskflow.css') }}">
+</head>
+<body>
+    <div class="aurora"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
+    <div class="floating-icons" id="particles"></div>
+
+    <div class="center-wrap">
+        <div class="glass glass-strong auth-card">
+            <div class="logo">
+                <div class="logo-mark"><i class="fa-solid fa-bolt"></i></div>
+                <h1><span class="grad-text">TaskFlow</span> Pro</h1>
+                <p>Create your account</p>
+            </div>
+
+            <form id="registerForm">
+                <div class="field">
+                    <label for="username"><i class="fa-solid fa-user"></i> Username</label>
+                    <input type="text" class="input" id="username" required placeholder="Choose username">
+                </div>
+
+                <div class="field">
+                    <label for="email"><i class="fa-solid fa-envelope"></i> Email</label>
+                    <input type="email" class="input" id="email" required placeholder="Enter email">
+                </div>
+
+                <div class="field">
+                    <label for="password"><i class="fa-solid fa-lock"></i> Password</label>
+                    <input type="password" class="input" id="password" required placeholder="Create password">
+                </div>
+
+                <div class="admin-checkbox">
+                    <input type="checkbox" id="isAdmin">
+                    <label for="isAdmin"><i class="fa-solid fa-crown"></i> Register as Admin</label>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block"><i class="fa-solid fa-user-plus"></i> Register</button>
+            </form>
+
+            <div class="error-msg" id="error"></div>
+
+            <div class="links">
+                <p>Already have an account? <a href="/login">Login here</a></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function createParticles() {
+            const container = document.getElementById('particles');
+            const icons = ['fa-bolt', 'fa-list-check', 'fa-calendar-check', 'fa-circle-check', 'fa-clock'];
+            for (let i = 0; i < 16; i++) {
+                const icon = document.createElement('i');
+                icon.className = 'fa-solid ' + icons[i % icons.length] + ' float-ic';
+                icon.style.left = Math.random() * 100 + '%';
+                icon.style.fontSize = (1.2 + Math.random() * 1.6) + 'em';
+                icon.style.animationDelay = Math.random() * 20 + 's';
+                icon.style.animationDuration = (16 + Math.random() * 12) + 's';
+                container.appendChild(icon);
+            }
+        }
+        createParticles();
+
+        document.getElementById('registerForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const username = document.getElementById('username').value;
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const isAdmin = document.getElementById('isAdmin').checked;
+            const errorDiv = document.getElementById('error');
+
+            errorDiv.classList.remove('show');
+
+            try {
+                const response = await fetch('/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, email, password, is_admin: isAdmin })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    alert('Registration successful! Please login.');
+                    window.location.href = '/login';
+                } else {
+                    errorDiv.textContent = data.message;
+                    errorDiv.classList.add('show');
+                }
+            } catch (err) {
+                errorDiv.textContent = 'Network error. Please try again.';
+                errorDiv.classList.add('show');
+            }
+        });
+    </script>
+
+    <footer class="palette-footer">
+        <div class="palette-strip" aria-label="TaskFlow Pro colour palette">
+            <span class="swatch sw-1" title="#12041f"></span>
+            <span class="swatch sw-2" title="#2a0a4a"></span>
+            <span class="swatch sw-3" title="#7c3aed"></span>
+            <span class="swatch sw-4" title="#a855f7"></span>
+            <span class="swatch sw-5" title="#f3e8ff"></span>
+        </div>
+        <p class="palette-caption">TaskFlow Pro palette &nbsp;·&nbsp; #12041f &nbsp; #2a0a4a &nbsp; #7c3aed &nbsp; #a855f7 &nbsp; #f3e8ff</p>
+        <p class="built-by">Built by <a href="https://github.com/itxAhmar" target="_blank" rel="noopener">Muhammad Ahmar</a></p>
+    </footer>
+</body>
+</html>

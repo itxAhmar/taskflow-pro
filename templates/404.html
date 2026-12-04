@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="author" content="Muhammad Ahmar">
+    <meta name="description" content="TaskFlow Pro \u2014 a Flask task manager to organise tasks, track progress and manage teams. Built by Muhammad Ahmar.">
+    <meta property="og:title" content="TaskFlow Pro \u2014 Manage Tasks Like a Pro">
+    <meta property="og:description" content="TaskFlow Pro \u2014 organise tasks, track progress and manage your team. A Flask web app by Muhammad Ahmar.">
+    <meta property="og:type" content="website">
+    <title>404 - TaskFlow Pro</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='vendor/fontawesome/css/all.min.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/glass.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/taskflow.css') }}">
+</head>
+<body>
+    <div class="aurora"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
+    <div class="error-wrap">
+        <div class="fade-up">
+            <div class="error-ic"><i class="fa-solid fa-magnifying-glass"></i></div>
+            <div class="error-code">404</div>
+            <div class="error-title">Page Not Found</div>
+            <p>This task doesn't exist!</p>
+            <a href="/dashboard" class="btn btn-primary" style="margin-top: 24px;"><i class="fa-solid fa-house"></i> Go Home</a>
+        </div>
+    </div>
+
+    <footer class="palette-footer">
+        <div class="palette-strip" aria-label="TaskFlow Pro colour palette">
+            <span class="swatch sw-1" title="#12041f"></span>
+            <span class="swatch sw-2" title="#2a0a4a"></span>
+            <span class="swatch sw-3" title="#7c3aed"></span>
+            <span class="swatch sw-4" title="#a855f7"></span>
+            <span class="swatch sw-5" title="#f3e8ff"></span>
+        </div>
+        <p class="palette-caption">TaskFlow Pro palette &nbsp;·&nbsp; #12041f &nbsp; #2a0a4a &nbsp; #7c3aed &nbsp; #a855f7 &nbsp; #f3e8ff</p>
+        <p class="built-by">Built by <a href="https://github.com/itxAhmar" target="_blank" rel="noopener">Muhammad Ahmar</a></p>
+    </footer>
+</body>
+</html>

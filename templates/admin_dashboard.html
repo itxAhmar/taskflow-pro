@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="author" content="Muhammad Ahmar">
+    <meta name="description" content="TaskFlow Pro \u2014 a Flask task manager to organise tasks, track progress and manage teams. Built by Muhammad Ahmar.">
+    <meta property="og:title" content="TaskFlow Pro \u2014 Manage Tasks Like a Pro">
+    <meta property="og:description" content="TaskFlow Pro \u2014 organise tasks, track progress and manage your team. A Flask web app by Muhammad Ahmar.">
+    <meta property="og:type" content="website">
+    <title>Admin Panel - TaskFlow Pro</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='vendor/fontawesome/css/all.min.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/glass.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/taskflow.css') }}">
+</head>
+<body>
+    <div class="aurora"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
+
+    <div class="shell">
+        <div class="sidebar">
+            <div class="sidebar-logo"><span class="brand-mark"><i class="fa-solid fa-bolt"></i></span> TaskFlow</div>
+            <div class="nav-item active">
+                <i class="fa-solid fa-chart-line"></i> Dashboard
+            </div>
+            <div class="nav-item" onclick="showUsers()">
+                <i class="fa-solid fa-users"></i> Users
+            </div>
+            <div class="nav-item" onclick="location.href='/logout'">
+                <i class="fa-solid fa-right-from-bracket"></i> Logout
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="dash-header">
+                <h1><i class="fa-solid fa-crown" style="color: #a855f7;"></i> Admin Panel</h1>
+                <div class="admin-badge"><i class="fa-solid fa-crown"></i> Administrator</div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="glass stat-card glass-hover">
+                    <div class="stat-ic"><i class="fa-solid fa-users"></i></div>
+                    <div class="stat-value">{{ stats.total_users }}</div>
+                    <div class="stat-label">Total Users</div>
+                    <div class="progress">
+                        <span class="progress-fill" style="width: {{ (stats.active_users / stats.total_users * 100) if stats.total_users > 0 else 0 }}%"></span>
+                    </div>
+                </div>
+                <div class="glass stat-card glass-hover">
+                    <div class="stat-ic cyan"><i class="fa-solid fa-list-check"></i></div>
+                    <div class="stat-value">{{ stats.total_tasks }}</div>
+                    <div class="stat-label">Total Tasks</div>
+                </div>
+                <div class="glass stat-card glass-hover">
+                    <div class="stat-ic green"><i class="fa-solid fa-circle-check"></i></div>
+                    <div class="stat-value">{{ stats.active_users }}</div>
+                    <div class="stat-label">Active Users</div>
+                </div>
+                <div class="glass stat-card glass-hover">
+                    <div class="stat-ic red"><i class="fa-solid fa-crown"></i></div>
+                    <div class="stat-value">{{ stats.admin_count }}</div>
+                    <div class="stat-label">Admins</div>
+                </div>
+            </div>
+
+            <div class="glass panel" style="margin-bottom: 26px;">
+                <h3 style="margin-bottom: 18px;"><i class="fa-solid fa-chart-line" style="color: var(--accent-2);"></i> System Activity</h3>
+                <div style="display: flex; gap: 30px; align-items: center; flex-wrap: wrap;">
+                    <div style="flex: 1; min-width: 200px;">
+                        <p class="muted" style="margin-bottom: 12px;">User Distribution</p>
+                        <div style="display: flex; gap: 24px;">
+                            <div>
+                                <span class="dist-num" style="color: var(--accent-2);">{{ stats.total_users - stats.admin_count }}</span>
+                                <p class="muted small">Regular Users</p>
+                            </div>
+                            <div>
+                                <span class="dist-num" style="color: #a855f7;">{{ stats.admin_count }}</span>
+                                <p class="muted small">Administrators</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div style="flex: 1; min-width: 200px;">
+                        <p class="muted" style="margin-bottom: 12px;">Task Completion Rate</p>
+                        <div class="progress" style="margin-top: 0;">
+                            <span class="progress-fill" style="width: 65%"></span>
+                        </div>
+                        <p style="color: var(--accent-2); margin-top: 8px;">65% Average</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="glass panel users-section">
+                <div class="section-header">
+                    <h2><i class="fa-solid fa-users" style="color: var(--accent-2);"></i> All Users</h2>
+                    <button class="btn btn-primary btn-sm" onclick="refreshData()"><i class="fa-solid fa-rotate"></i> Refresh</button>
+                </div>
+                <div class="tbl-wrap">
+                    <table class="tbl">
+                        <thead>
+                            <tr>
+                                <th>Username</th>
+                                <th>Email</th>
+                                <th>Role</th>
+                                <th>Tasks</th>
+                                <th>Status</th>
+                                <th>Joined</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for user in users %}
+                            <tr>
+                                <td><strong>{{ user.username }}</strong></td>
+                                <td>{{ user.email }}</td>
+                                <td><span class="role-badge role-{{ user.role }}">{{ user.role }}</span></td>
+                                <td>{{ user.tasks | length }}</td>
+                                <td><span class="status-dot {% if not user.is_active %}inactive{% endif %}">{{ "Active" if user.is_active else "Inactive" }}</span></td>
+                                <td>{{ user.created_at[:10] }}</td>
+                                <td>
+                                    {% if user.role != 'admin' %}
+                                    <button class="btn btn-danger btn-sm" onclick="deleteUser('{{ user.username }}')"><i class="fa-solid fa-trash"></i> Delete</button>
+                                    {% else %}
+                                    <span class="muted">Protected</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <footer class="palette-footer">
+                <div class="palette-strip" aria-label="TaskFlow Pro colour palette">
+                    <span class="swatch sw-1" title="#12041f"></span>
+                    <span class="swatch sw-2" title="#2a0a4a"></span>
+                    <span class="swatch sw-3" title="#7c3aed"></span>
+                    <span class="swatch sw-4" title="#a855f7"></span>
+                    <span class="swatch sw-5" title="#f3e8ff"></span>
+                </div>
+                <p class="palette-caption">TaskFlow Pro palette &nbsp;·&nbsp; #12041f &nbsp; #2a0a4a &nbsp; #7c3aed &nbsp; #a855f7 &nbsp; #f3e8ff</p>
+                <p class="built-by">Built by <a href="https://github.com/itxAhmar" target="_blank" rel="noopener">Muhammad Ahmar</a></p>
+            </footer>
+        </div>
+    </div>
+
+    <script>
+        async function refreshData() {
+            location.reload();
+        }
+
+        async function deleteUser(username) {
+            if (!confirm(`Delete user "${username}"?`)) return;
+            await fetch(`/api/admin/users/${username}`, { method: 'DELETE' });
+            location.reload();
+        }
+
+        function showUsers() {
+            document.querySelector('.users-section').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        window.addEventListener('load', () => {
+            document.querySelectorAll('.progress-fill').forEach(bar => {
+                const width = bar.style.width;
+                bar.style.width = '0';
+                setTimeout(() => {
+                    bar.style.width = width;
+                }, 300);
+            });
+        });
+    </script>
+</body>
+</html>

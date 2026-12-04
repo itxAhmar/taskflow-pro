@@ -1,0 +1,28 @@
+{
+    "users": [
+        {
+            "username": "admin",
+            "email": "admin@taskflow.com",
+            "password": "scrypt:32768:8:1$PGTTwa06k2j9DpRZ$55b34b9354adcf871c77ad1682e8cfd037378e48b0ff582b091ddd5bf70dca3fb7fd2fcec9e64d15c53e45070056540a5375668f7b2d22a67cd167e47336c2e2",
+            "role": "admin",
+            "created_at": "2026-06-15T00:12:37.843812",
+            "is_active": true,
+            "tasks": [],
+            "permissions": [
+                "manage_users",
+                "view_all_tasks",
+                "delete_any_task",
+                "system_stats"
+            ]
+        },
+        {
+            "username": "user1",
+            "email": "user1@test.com",
+            "password": "scrypt:32768:8:1$UbfkfSzdIewUdJxg$37886b1628d542f1b6fbdd0ee1ba3c2d7858b576796465a1926dc9a0f45cfbf80bb12ad9f1cba05e80bfc38461258efe52ceba74f5408e8430a7bccfa5ca8d47",
+            "role": "user",
+            "created_at": "2026-06-15T00:12:37.843827",
+            "is_active": true,
+            "tasks": []
+        }
+    ]
+}

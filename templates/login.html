@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="author" content="Muhammad Ahmar">
+    <meta name="description" content="TaskFlow Pro \u2014 a Flask task manager to organise tasks, track progress and manage teams. Built by Muhammad Ahmar.">
+    <meta property="og:title" content="TaskFlow Pro \u2014 Manage Tasks Like a Pro">
+    <meta property="og:description" content="TaskFlow Pro \u2014 organise tasks, track progress and manage your team. A Flask web app by Muhammad Ahmar.">
+    <meta property="og:type" content="website">
+    <title>TaskFlow Pro - Login</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='vendor/fontawesome/css/all.min.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/glass.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/taskflow.css') }}">
+</head>
+<body>
+    <div class="aurora"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
+    <div class="floating-icons" id="particles"></div>
+    <div class="giant-word hero-word" aria-hidden="true">FLOW</div>
+
+    <div class="center-wrap">
+        <div class="glass glass-strong auth-card">
+            <div class="logo">
+                <div class="logo-mark"><i class="fa-solid fa-bolt"></i></div>
+                <h1><span class="grad-text">TaskFlow</span> Pro</h1>
+                <p>Manage tasks like a pro</p>
+            </div>
+
+            <div class="role-toggle">
+                <button type="button" class="role-btn active" onclick="setRole('user')"><i class="fa-solid fa-user"></i> User</button>
+                <button type="button" class="role-btn" onclick="setRole('admin')"><i class="fa-solid fa-crown"></i> Admin</button>
+            </div>
+
+            <form id="loginForm">
+                <div class="field">
+                    <label for="username"><i class="fa-solid fa-user"></i> Username</label>
+                    <input type="text" class="input" id="username" required placeholder="Enter username">
+                </div>
+
+                <div class="field">
+                    <label for="password"><i class="fa-solid fa-lock"></i> Password</label>
+                    <input type="password" class="input" id="password" required placeholder="Enter password">
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block"><i class="fa-solid fa-right-to-bracket"></i> Login</button>
+            </form>
+
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p>Authenticating...</p>
+            </div>
+
+            <div class="success-check" id="success"><i class="fa-solid fa-circle-check"></i></div>
+
+            <div class="error-msg" id="error"></div>
+
+            <div class="links">
+                <p>Don't have an account? <a href="/register">Register here</a></p>
+                <p class="small muted" style="margin-top: 12px;">Demo — User: <strong>user1</strong> / user123 &nbsp;·&nbsp; Admin: <strong>admin</strong> / admin123</p>
+            </div>
+        </div>
+    </div>
+
+    <section class="glass about-developer">
+        <h2><i class="fa-solid fa-user"></i> About Developer</h2>
+        <p>Muhammad Ahmar — BS Artificial Intelligence student at University of Layyah, building AI and web projects in public.</p>
+        <div class="about-dev-links">
+            <a class="about-dev-btn" href="https://github.com/itxAhmar" target="_blank" rel="noopener"><i class="fa-brands fa-github"></i> GitHub</a>
+            <a class="about-dev-btn" href="https://www.linkedin.com/in/muhammad-ahmar-5270b3390" target="_blank" rel="noopener"><i class="fa-brands fa-linkedin"></i> LinkedIn</a>
+        </div>
+    </section>
+
+    <script>
+        function createParticles() {
+            const container = document.getElementById('particles');
+            const icons = ['fa-bolt', 'fa-list-check', 'fa-calendar-check', 'fa-circle-check', 'fa-clock'];
+            for (let i = 0; i < 16; i++) {
+                const icon = document.createElement('i');
+                icon.className = 'fa-solid ' + icons[i % icons.length] + ' float-ic';
+                icon.style.left = Math.random() * 100 + '%';
+                icon.style.fontSize = (1.2 + Math.random() * 1.6) + 'em';
+                icon.style.animationDelay = Math.random() * 20 + 's';
+                icon.style.animationDuration = (16 + Math.random() * 12) + 's';
+                container.appendChild(icon);
+            }
+        }
+        createParticles();
+
+        let currentRole = 'user';
+
+        function setRole(role) {
+            currentRole = role;
+            document.querySelectorAll('.role-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+        }
+
+        document.getElementById('loginForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const errorDiv = document.getElementById('error');
+            const loadingDiv = document.getElementById('loading');
+            const successDiv = document.getElementById('success');
+
+            errorDiv.classList.remove('show');
+            loadingDiv.style.display = 'block';
+
+            try {
+                const response = await fetch('/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    loadingDiv.style.display = 'none';
+                    successDiv.style.display = 'block';
+                    setTimeout(() => {
+                        window.location.href = data.redirect;
+                    }, 1000);
+                } else {
+                    loadingDiv.style.display = 'none';
+                    errorDiv.textContent = data.message;
+                    errorDiv.classList.add('show');
+                }
+            } catch (err) {
+                loadingDiv.style.display = 'none';
+                errorDiv.textContent = 'Network error. Please try again.';
+                errorDiv.classList.add('show');
+            }
+        });
+    </script>
+
+    <footer class="palette-footer">
+        <div class="palette-strip" aria-label="TaskFlow Pro colour palette">
+            <span class="swatch sw-1" title="#12041f"></span>
+            <span class="swatch sw-2" title="#2a0a4a"></span>
+            <span class="swatch sw-3" title="#7c3aed"></span>
+            <span class="swatch sw-4" title="#a855f7"></span>
+            <span class="swatch sw-5" title="#f3e8ff"></span>
+        </div>
+        <p class="palette-caption">TaskFlow Pro palette &nbsp;·&nbsp; #12041f &nbsp; #2a0a4a &nbsp; #7c3aed &nbsp; #a855f7 &nbsp; #f3e8ff</p>
+        <p class="built-by">Built by <a href="https://github.com/itxAhmar" target="_blank" rel="noopener">Muhammad Ahmar</a></p>
+    </footer>
+</body>
+</html>
