@@ -41,11 +41,6 @@
                     <input type="password" class="input" id="password" required placeholder="Create password">
                 </div>
 
-                <div class="admin-checkbox">
-                    <input type="checkbox" id="isAdmin">
-                    <label for="isAdmin"><i class="fa-solid fa-crown"></i> Register as Admin</label>
-                </div>
-
                 <button type="submit" class="btn btn-primary btn-block"><i class="fa-solid fa-user-plus"></i> Register</button>
             </form>
 
@@ -79,7 +74,6 @@
             const username = document.getElementById('username').value;
             const email = document.getElementById('email').value;
             const password = document.getElementById('password').value;
-            const isAdmin = document.getElementById('isAdmin').checked;
             const errorDiv = document.getElementById('error');
 
             errorDiv.classList.remove('show');
@@ -88,7 +82,7 @@
                 const response = await fetch('/register', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ username, email, password, is_admin: isAdmin })
+                    body: JSON.stringify({ username, email, password })
                 });
 
                 const data = await response.json();

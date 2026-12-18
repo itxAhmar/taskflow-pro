@@ -1,5 +1,7 @@
 # TaskFlow Pro
 
+**Version 1.1.0** · Built by Muhammad Ahmar
+
 A clean, modern task manager web app with user and admin dashboards — built with
 Flask and a JSON-file database, styled with a "ChatGPT deep purple / violet" UI:
 a deep violet gradient with a glassy glowing orb, rounded glassy cards, white
@@ -43,19 +45,48 @@ violet) · `#7c3aed` (violet) · `#a855f7` (bright purple) · `#f3e8ff`
 
 ## How to Run
 
-```bash
+### Windows
+
+```powershell
+py -m venv .venv
+.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
+$env:SECRET_KEY = "a-long-random-secret"
+python app.py
+```
+
+### Apple / macOS
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+export SECRET_KEY="a-long-random-secret"
+python app.py
+```
+
+### Linux
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+export SECRET_KEY="a-long-random-secret"
 python app.py
 ```
 
 Then open http://localhost:5000 in your browser.
 
-For production, set a real secret key first:
+Notes: without `SECRET_KEY` an ephemeral development key is generated
+(sessions reset on restart); with `APP_ENV=production` (or
+`FLASK_ENV=production`) `SECRET_KEY` is required and the app refuses to
+start without it. Debug mode is off by default; set `FLASK_DEBUG=1` only
+for local development.
+
+Run the security regression tests with:
 
 ```bash
-export SECRET_KEY="a-long-random-secret"
-export FLASK_DEBUG=0   # debug is off by default; set FLASK_DEBUG=1 to enable
-python app.py
+python -m unittest discover -s tests -v
 ```
 
 ## Demo Accounts
@@ -73,8 +104,12 @@ python app.py
 - Passwords are stored as Werkzeug **scrypt** hashes in `data/database.json` —
   never in plaintext. New registrations are hashed, and any legacy plaintext
   password is re-hashed automatically on the next successful login.
-- The Flask secret key comes from the `SECRET_KEY` environment variable; the
-  built-in fallback is for local development only.
+- The Flask secret key comes from the `SECRET_KEY` environment variable.
+  There is no known fallback constant: without it an ephemeral per-process
+  key is used for local development, and production mode requires it.
+- Public registration always creates a normal **user** account. Any
+  client-supplied `is_admin`/`role` field is ignored, and every admin
+  endpoint checks the stored role server-side.
 - Debug mode is **off** by default and only turns on with `FLASK_DEBUG=1`.
 - Demo credentials above are for local demo use only — change them before any
   public deployment.
@@ -96,3 +131,7 @@ TaskFlow-Pro/
 │   └── vendor/fontawesome/ # self-hosted Font Awesome 6
 └── requirements.txt
 ```
+
+---
+
+Built by Muhammad Ahmar — https://github.com/itxAhmar

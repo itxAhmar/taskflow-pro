@@ -2,17 +2,28 @@ from flask import Flask, render_template, request, jsonify, session, redirect, u
 from functools import wraps
 import json
 import os
+import secrets
 from datetime import datetime
 
 from models.user import User, verify_password
 from models.admin import Admin
 from models.task import Task
 
+__version__ = "1.1.0"
+
 app = Flask(__name__)
-# Secret key comes from the environment in production.
-# The fallback is for local development only — set SECRET_KEY
-# to a long random value before any public deployment.
-app.secret_key = os.environ.get('SECRET_KEY', 'dev-only-change-me')
+# Secret key comes from the environment in production. Without it, an
+# ephemeral per-process key is generated for local development only
+# (sessions reset on restart) — never a known constant. In production
+# (APP_ENV=production or FLASK_ENV=production) SECRET_KEY is required.
+_secret = os.environ.get('SECRET_KEY')
+if not _secret:
+    if os.environ.get('APP_ENV') == 'production' or os.environ.get('FLASK_ENV') == 'production':
+        raise RuntimeError('SECRET_KEY environment variable is required in production')
+    _secret = secrets.token_hex(32)
+app.secret_key = _secret
+app.config.setdefault('SESSION_COOKIE_HTTPONLY', True)
+app.config.setdefault('SESSION_COOKIE_SAMESITE', 'Lax')
 
 # ============ JSON Database Manager (OOP) ============
 class JSONDatabase:
@@ -21,7 +32,9 @@ class JSONDatabase:
         self._ensure_file()
 
     def _ensure_file(self):
-        os.makedirs(os.path.dirname(self.filepath), exist_ok=True)
+        _dir = os.path.dirname(self.filepath)
+        if _dir:
+            os.makedirs(_dir, exist_ok=True)
         if not os.path.exists(self.filepath):
             self._save_data({"users": []})
 
@@ -64,7 +77,7 @@ class JSONDatabase:
         return True
 
 # Initialize database
-db = JSONDatabase()
+db = JSONDatabase(os.environ.get('TASKFLOW_DB_PATH', 'data/database.json'))
 
 # ============ Decorators ============
 def login_required(f):
@@ -82,6 +95,8 @@ def admin_required(f):
             return redirect(url_for('login'))
         user_data = db.get_user(session['username'])
         if not user_data or user_data.get('role') != 'admin':
+            if request.path.startswith('/api/'):
+                return jsonify({"success": False, "message": "Admin access required!"}), 403
             flash('Admin access required!', 'error')
             return redirect(url_for('dashboard'))
         return f(*args, **kwargs)
@@ -123,18 +138,22 @@ def login():
 def register():
     if request.method == 'POST':
         data = request.get_json() if request.is_json else request.form
-        username = data.get('username')
-        email = data.get('email')
-        password = data.get('password')
-        is_admin = data.get('is_admin', False)
+        username = (data.get('username') or '').strip()
+        email = (data.get('email') or '').strip()
+        password = data.get('password') or ''
+        # SECURITY: public registration NEVER grants admin. Any
+        # client-supplied role/is_admin field is ignored; the server
+        # always assigns the normal "user" role. Admins are created
+        # only out-of-band by the project owner.
+        if not username or not email or not password:
+            return jsonify({"success": False, "message": "All fields are required!"}), 400
+        if len(password) < 8:
+            return jsonify({"success": False, "message": "Password must be at least 8 characters!"}), 400
 
         if db.get_user(username):
             return jsonify({"success": False, "message": "Username already exists!"}), 400
 
-        if is_admin:
-            user = Admin(username, email, password)
-        else:
-            user = User(username, email, password)
+        user = User(username, email, password, role="user")
         user.set_password(password)
 
         db.save_user(user)
